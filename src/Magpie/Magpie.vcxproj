@@ -512,6 +512,11 @@
     <ClCompile Include="ToastService.cpp" />
     <ClCompile Include="TouchHelper.cpp" />
     <ClCompile Include="UpdateService.cpp" />
+    <ClCompile Include="kuba-zip\zip.c">
+      <CompileAs>CompileAsC</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <TreatWarningAsError>false</TreatWarningAsError>
+    </ClCompile>
     <ClCompile Include="WrapPanel.cpp">
       <DependentUpon>WrapPanel.idl</DependentUpon>
       <SubType>Code</SubType>

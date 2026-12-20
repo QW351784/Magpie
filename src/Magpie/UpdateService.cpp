@@ -14,7 +14,7 @@
 #include <rapidjson/document.h>
 #include <winrt/Windows.Storage.Streams.h>
 #include <winrt/Windows.Web.Http.h>
-#include <zip/zip.h>
+#include "kuba-zip/zip.h"
 
 using namespace ::Magpie;
 using namespace winrt::Magpie::implementation;

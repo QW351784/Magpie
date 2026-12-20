@@ -14,7 +14,7 @@ class MagpieDependencies(ConanFile):
     def requirements(self):
         for dependency in (
             "fmt/12.1.0", "spdlog/1.17.0", "parallel-hashmap/2.0.0",
-            "rapidjson/cci.20230929", "kuba-zip/0.3.2", "muparser/2.3.5",
+            "rapidjson/cci.20230929", "muparser/2.3.5",
             "yas/7.1.0", "imgui/1.91.8", "rapidhash/1.0",
         ):
             self.requires(dependency)
