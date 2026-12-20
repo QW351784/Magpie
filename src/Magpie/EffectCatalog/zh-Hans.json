@@ -1599,11 +1599,11 @@
       "purposes": [
         "frame"
       ],
-      "summary": "在连续画面之间补帧，可选 2×～4× 倍率。",
+      "summary": "在连续画面之间补帧，可选 2×～6× 倍率。",
       "details": "生成中间帧，让游戏与视频的运动呈现更连贯，保持画面尺寸。先选 2×，并在“帧率与刷新”中设置基础帧率。需要支持相应倍率的 NVIDIA 渲染 GPU、驱动与随附兼容运行库；切换渲染显卡后需重启 Magpie。模型预设可选自动、A、B、C，默认自动；修改后重新启动缩放。硬件与 HDR：仅限 NVIDIA RTX 40/50 系列显卡，支持原生 HDR。",
       "level": "advanced",
       "recommendation": "进阶／实验",
-      "search": "DLSSFG\\DLSS_FrameGeneration DLSS FrameGeneration 在连续画面之间补帧，可选 2×～4× 倍率。 生成中间帧，让游戏与视频的运动呈现更连贯，保持画面尺寸。先选 2×，并在“帧率与刷新”中设置基础帧率。需要支持相应倍率的 NVIDIA 渲染 GPU、驱动与随附兼容运行库；切换渲染显卡后需重启 Magpie。 模型预设可选自动、A、B、C，默认自动；修改后重新启动缩放。 AMD 光流 更高质量",
+      "search": "DLSSFG\\DLSS_FrameGeneration DLSS FrameGeneration 在连续画面之间补帧，可选 2×～6× 倍率。 生成中间帧，让游戏与视频的运动呈现更连贯，保持画面尺寸。先选 2×，并在“帧率与刷新”中设置基础帧率。需要支持相应倍率的 NVIDIA 渲染 GPU、驱动与随附兼容运行库；切换渲染显卡后需重启 Magpie。 模型预设可选自动、A、B、C，默认自动；修改后重新启动缩放。 AMD 光流 更高质量",
       "family": null,
       "subfamily": null
     },

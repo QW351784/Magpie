@@ -242,7 +242,7 @@ bool PrepareImpl(IDXGIAdapter* adapter) {
 	Logger::Get().Info(fmt::format(
 		"DLSSFG proxy loaded: package={} revision={} sha256={} PCI={:04x}:{:04x} "
 		"LUID={:08x}:{:08x} physicalSM={}.{} cudaDriverApi={} policy={} "
-		"Optimized=1 maxGenerated=3 SpoofArchToGame=0 path={} "
+		"Optimized=1 maxGenerated=5 SpoofArchToGame=0 path={} "
 		"(kernel execution not yet verified; inspect loader/backend logs)",
 		DlssgSm86Package::Version, DlssgSm86Package::Revision, binary.sha256,
 		desc.VendorId, desc.DeviceId, static_cast<uint32_t>(desc.AdapterLuid.HighPart), desc.AdapterLuid.LowPart,

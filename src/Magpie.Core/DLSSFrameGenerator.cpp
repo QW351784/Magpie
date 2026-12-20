@@ -21,7 +21,11 @@
 namespace Magpie {
 
 struct DLSSFrameGenerator::Impl {
-	static constexpr uint32_t SLOT_COUNT = 3;
+	// Up to 5 generated frames per real frame (6x). Input history remains a
+	// small ring; generated surfaces need one independent slot per sub-frame.
+	static constexpr uint32_t INPUT_SLOT_COUNT = 3;
+	static constexpr uint32_t GENERATED_SLOT_COUNT = DlssgSm86Policy::MaxGeneratedFrames;
+	static constexpr uint32_t DIAGNOSTIC_SLOT_COUNT = GENERATED_SLOT_COUNT + 1;
 	~Impl();
 
 	ID3D11Device5* device11 = nullptr;
@@ -30,19 +34,19 @@ struct DLSSFrameGenerator::Impl {
 	ReflexController* reflex = nullptr;
 	winrt::com_ptr<ID3D12Device> device12;
 	winrt::com_ptr<ID3D12CommandQueue> queue12;
-	std::array<winrt::com_ptr<ID3D12CommandAllocator>, SLOT_COUNT> allocators12;
-	std::array<winrt::com_ptr<ID3D12GraphicsCommandList>, SLOT_COUNT> commandLists12;
-	std::array<winrt::com_ptr<ID3D11Texture2D>, SLOT_COUNT> sharedInput11;
-	std::array<winrt::com_ptr<ID3D11Texture2D>, SLOT_COUNT> sharedGenerated11;
-	std::array<winrt::com_ptr<ID3D12Resource>, SLOT_COUNT> sharedInput12;
-	std::array<winrt::com_ptr<ID3D12Resource>, SLOT_COUNT> sharedGenerated12;
-	std::array<uint64_t, SLOT_COUNT> inputSlotFences{};
+	std::array<winrt::com_ptr<ID3D12CommandAllocator>, GENERATED_SLOT_COUNT> allocators12;
+	std::array<winrt::com_ptr<ID3D12GraphicsCommandList>, GENERATED_SLOT_COUNT> commandLists12;
+	std::array<winrt::com_ptr<ID3D11Texture2D>, INPUT_SLOT_COUNT> sharedInput11;
+	std::array<winrt::com_ptr<ID3D11Texture2D>, GENERATED_SLOT_COUNT> sharedGenerated11;
+	std::array<winrt::com_ptr<ID3D12Resource>, INPUT_SLOT_COUNT> sharedInput12;
+	std::array<winrt::com_ptr<ID3D12Resource>, GENERATED_SLOT_COUNT> sharedGenerated12;
+	std::array<uint64_t, INPUT_SLOT_COUNT> inputSlotFences{};
 	uint32_t nextInputSlot = 0;
 	winrt::com_ptr<ID3D12Resource> zeroMotion12;
 	winrt::com_ptr<ID3D12Resource> zeroDepth12;
-	std::array<winrt::com_ptr<ID3D12Resource>, 4> interpolationDisable12;
-	std::array<winrt::com_ptr<ID3D12Resource>, 4> interpolationDisableReadback12;
-	std::array<const uint8_t*, 4> interpolationDisableMapped{};
+	std::array<winrt::com_ptr<ID3D12Resource>, DIAGNOSTIC_SLOT_COUNT> interpolationDisable12;
+	std::array<winrt::com_ptr<ID3D12Resource>, DIAGNOSTIC_SLOT_COUNT> interpolationDisableReadback12;
+	std::array<const uint8_t*, DIAGNOSTIC_SLOT_COUNT> interpolationDisableMapped{};
 	std::unique_ptr<FrameGuidanceD3D12Interop> guidanceInterop;
 	D3D12UavClearHeaps clearHeaps12;
 	winrt::com_ptr<ID3D11Fence> fence11;
@@ -65,15 +69,15 @@ struct DLSSFrameGenerator::Impl {
 	uint32_t maxSupportedMultiplier = 2;
 	uint32_t diagnosticRealFrames = 0;
 	uint64_t sessionRealFrames = 0, sessionEvaluations = 0, sessionGeneratedPublished = 0, sessionDisabled = 0;
-	std::array<uint32_t, 4> diagnosticEvaluateSuccess{};
-	std::array<uint32_t, 4> diagnosticEvaluateFailure{};
-	std::array<uint32_t, 4> diagnosticInterpolationEnabled{};
-	std::array<uint32_t, 4> diagnosticInterpolationDisabled{};
-	std::array<uint32_t, 4> diagnosticInterpolationReadbackFailure{};
+	std::array<uint32_t, DIAGNOSTIC_SLOT_COUNT> diagnosticEvaluateSuccess{};
+	std::array<uint32_t, DIAGNOSTIC_SLOT_COUNT> diagnosticEvaluateFailure{};
+	std::array<uint32_t, DIAGNOSTIC_SLOT_COUNT> diagnosticInterpolationEnabled{};
+	std::array<uint32_t, DIAGNOSTIC_SLOT_COUNT> diagnosticInterpolationDisabled{};
+	std::array<uint32_t, DIAGNOSTIC_SLOT_COUNT> diagnosticInterpolationReadbackFailure{};
 	uint32_t diagnosticGeneratedPublishSuccess = 0;
 	uint32_t diagnosticGeneratedPublishFailure = 0;
-	std::array<double, 4> generationFenceTotalMs{}, generationFenceMaxMs{};
-	std::array<uint32_t, 4> generationFenceSamples{};
+	std::array<double, DIAGNOSTIC_SLOT_COUNT> generationFenceTotalMs{}, generationFenceMaxMs{};
+	std::array<uint32_t, DIAGNOSTIC_SLOT_COUNT> generationFenceSamples{};
 	DLSSFrameGenerationSettings settings{};
 	FrameGuidanceFrameId lastGuidanceResetFrameId =
 		std::numeric_limits<FrameGuidanceFrameId>::max();
@@ -422,7 +426,7 @@ bool DLSSFrameGenerator::Initialize(
 	const DLSSFrameGenerationSettings& settings
 ) noexcept {
 	_requestedSettings = settings;
-	_requestedSettings.multiplier = std::clamp(settings.multiplier, 2u, 4u);
+	_requestedSettings.multiplier = std::clamp(settings.multiplier, 2u, DlssgSm86Policy::MaxMultiplierLimit);
 	_impl.reset();
 	if (!DlssgSm86Runtime::Prepare(resources.GetGraphicsAdapter())) {
 		Logger::Get().Error("DLSSFG community runtime unavailable; see package/adapter diagnostics and restart Magpie if required");
@@ -475,7 +479,7 @@ bool DLSSFrameGenerator::Initialize(
 		impl->device12.get(), D3D12_COMMAND_LIST_TYPE_DIRECT, impl->queue12, "DLSSFG",
 		D3D12_COMMAND_QUEUE_PRIORITY_HIGH, L"MAGPIE_D3D12_QUEUE_PRIORITY_DLSSFG",
 		D3D12QueueRole::PresentationOrFG);
-	for (uint32_t i = 0; SUCCEEDED(hr) && i < Impl::SLOT_COUNT; ++i) {
+	for (uint32_t i = 0; SUCCEEDED(hr) && i < Impl::GENERATED_SLOT_COUNT; ++i) {
 		hr = impl->device12->CreateCommandAllocator(
 			D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(impl->allocators12[i].put()));
 		if (SUCCEEDED(hr)) {
@@ -496,13 +500,13 @@ bool DLSSFrameGenerator::Initialize(
 		if (SUCCEEDED(impl->queue12->GetTimestampFrequency(&freq)) && freq > 0) {
 			D3D12_QUERY_HEAP_DESC qh{};
 			qh.Type = D3D12_QUERY_HEAP_TYPE_TIMESTAMP;
-			qh.Count = Impl::SLOT_COUNT * 2;
+			qh.Count = Impl::GENERATED_SLOT_COUNT * 2;
 			if (SUCCEEDED(impl->device12->CreateQueryHeap(&qh, IID_PPV_ARGS(impl->timestampHeap12.put())))) {
 				D3D12_HEAP_PROPERTIES hp{};
 				hp.Type = D3D12_HEAP_TYPE_READBACK;
 				D3D12_RESOURCE_DESC rd{};
 				rd.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
-				rd.Width = sizeof(uint64_t) * Impl::SLOT_COUNT * 2;
+				rd.Width = sizeof(uint64_t) * Impl::GENERATED_SLOT_COUNT * 2;
 				rd.Height = 1;
 				rd.DepthOrArraySize = 1;
 				rd.MipLevels = 1;
@@ -523,10 +527,14 @@ bool DLSSFrameGenerator::Initialize(
 		}
 	}
 
-	for (uint32_t i = 0; i < Impl::SLOT_COUNT; ++i) {
+	for (uint32_t i = 0; i < Impl::INPUT_SLOT_COUNT; ++i) {
 		if (!CreateSharedTexture(*impl, inputDesc, false,
-				impl->sharedInput11[i], impl->sharedInput12[i]) ||
-			!CreateSharedTexture(*impl, inputDesc, true,
+				impl->sharedInput11[i], impl->sharedInput12[i])) {
+			return false;
+		}
+	}
+	for (uint32_t i = 0; i < Impl::GENERATED_SLOT_COUNT; ++i) {
+		if (!CreateSharedTexture(*impl, inputDesc, true,
 				impl->sharedGenerated11[i], impl->sharedGenerated12[i])) {
 			return false;
 		}
@@ -605,8 +613,9 @@ bool DLSSFrameGenerator::Initialize(
 	impl->multiplier = DlssgSm86Policy::EffectiveMultiplier(
 		_requestedSettings.multiplier, impl->maxSupportedMultiplier);
 	Logger::Get().Info(fmt::format(
-		"DLSSFG capabilities: available={} MFGQuery={} reportedGenerated={} requested={}x effective={}x ceiling=4x",
-		available, hasMultiFrameCapability, maxGeneratedFrames, _requestedSettings.multiplier, impl->multiplier));
+		"DLSSFG capabilities: available={} MFGQuery={} reportedGenerated={} requested={}x effective={}x ceiling={}x",
+		available, hasMultiFrameCapability, maxGeneratedFrames, _requestedSettings.multiplier,
+		impl->multiplier, DlssgSm86Policy::MaxMultiplierLimit));
 	if (impl->multiplier != _requestedSettings.multiplier) {
 		Logger::Get().Warn(fmt::format(
 			"DLSSFG {}x requested, hardware supports up to {}x; using {}x",
@@ -800,7 +809,7 @@ bool DLSSFrameGenerator::Draw(
 		(sharedGuidanceBound && selected.requiresHistoryReset &&
 			impl.lastGuidanceResetFrameId != frameId);
 
-	const uint32_t inputSlot = impl.nextInputSlot++ % Impl::SLOT_COUNT;
+	const uint32_t inputSlot = impl.nextInputSlot++ % Impl::INPUT_SLOT_COUNT;
 	if (impl.inputSlotFences[inputSlot] > 0) {
 		if (FAILED(impl.context11->Wait(impl.fence11.get(), impl.inputSlotFences[inputSlot]))) {
 			return false;
@@ -831,8 +840,8 @@ bool DLSSFrameGenerator::Draw(
 	}
 	const bool recordTs = (_profilerEnabled || NativeBackendTiming::Enabled) &&
 		impl.timestampHeap12 && impl.timestampReadback12 && impl.timestampMapped && impl.timestampFrequency > 0;
-	std::array<uint64_t, Impl::SLOT_COUNT> subFrameFences{};
-	std::array<uint64_t, Impl::SLOT_COUNT> subFrameReflexIds{};
+	std::array<uint64_t, Impl::GENERATED_SLOT_COUNT> subFrameFences{};
+	std::array<uint64_t, Impl::GENERATED_SLOT_COUNT> subFrameReflexIds{};
 	uint32_t submittedCount = 0;
 	bool phase2Completed = false;
 	auto drainSubmittedOnEarlyExit = wil::scope_exit([&] {
@@ -841,7 +850,7 @@ bool DLSSFrameGenerator::Draw(
 		}
 	});
 	// Batch-record and submit all generated sub-frames back-to-back onto queue12
-	// using independent allocators and output surfaces so multi-frame (3x/4x)
+	// using independent allocators and output surfaces so multi-frame (3x-6x)
 	// GPU execution overlaps with CPU publication without inter-subframe bubbles.
 	// Keep sharedInput12[inputSlot] and shared guidance in NON_PIXEL_SR across
 	// sub-frames 1..G to avoid redundant per-subframe state transitions.
@@ -1129,29 +1138,25 @@ bool DLSSFrameGenerator::Draw(
 			}
 			impl.generationFenceTotalMs = impl.generationFenceMaxMs = {};
 			impl.generationFenceSamples = {};
+			std::string evaluateLog;
+			std::string interpolationLog;
+			for (uint32_t index = 1; index < impl.multiplier; ++index) {
+				if (!evaluateLog.empty()) evaluateLog += ' ';
+				if (!interpolationLog.empty()) interpolationLog += ' ';
+				evaluateLog += fmt::format("index{}={}/{}", index,
+					impl.diagnosticEvaluateSuccess[index],
+					impl.diagnosticEvaluateFailure[index]);
+				interpolationLog += fmt::format("index{}={}/{}/{}", index,
+					impl.diagnosticInterpolationEnabled[index],
+					impl.diagnosticInterpolationDisabled[index],
+					impl.diagnosticInterpolationReadbackFailure[index]);
+			}
 			Logger::Get().Info(fmt::format(
-				"DLSSFG 120-real-frame diagnostics: multiplier={}x "
-				"evaluate[index1={}/{} index2={}/{} index3={}/{}] "
-				"generatedPublish={}/{} "
-				"interpolation[index1={}/{}/{} index2={}/{}/{} index3={}/{}/{}]",
-				impl.multiplier,
-				impl.diagnosticEvaluateSuccess[1],
-				impl.diagnosticEvaluateFailure[1],
-				impl.diagnosticEvaluateSuccess[2],
-				impl.diagnosticEvaluateFailure[2],
-				impl.diagnosticEvaluateSuccess[3],
-				impl.diagnosticEvaluateFailure[3],
+				"DLSSFG 120-real-frame diagnostics: multiplier={}x evaluate[{}] "
+				"generatedPublish={}/{} interpolation[{}]",
+				impl.multiplier, evaluateLog,
 				impl.diagnosticGeneratedPublishSuccess,
-				impl.diagnosticGeneratedPublishFailure,
-				impl.diagnosticInterpolationEnabled[1],
-				impl.diagnosticInterpolationDisabled[1],
-				impl.diagnosticInterpolationReadbackFailure[1],
-				impl.diagnosticInterpolationEnabled[2],
-				impl.diagnosticInterpolationDisabled[2],
-				impl.diagnosticInterpolationReadbackFailure[2],
-				impl.diagnosticInterpolationEnabled[3],
-				impl.diagnosticInterpolationDisabled[3],
-				impl.diagnosticInterpolationReadbackFailure[3]));
+				impl.diagnosticGeneratedPublishFailure, interpolationLog));
 			impl.diagnosticRealFrames = 0;
 			impl.diagnosticEvaluateSuccess.fill(0);
 			impl.diagnosticEvaluateFailure.fill(0);

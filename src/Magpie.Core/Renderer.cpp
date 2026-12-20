@@ -617,7 +617,8 @@ ScalingError Renderer::Initialize(HWND hwndAttach, OverlayOptions& overlayOption
 		if (kind != FrameGenerationEffectKind::None) {
 			_configuredFrameGenerationMultiplier = (kind == FrameGenerationEffectKind::XeSSX2 || kind == FrameGenerationEffectKind::FSR3) ? 2u :
 				static_cast<uint32_t>(ReadIntegralEffectParameter(effect, "multiplier", 2,
-					kind == FrameGenerationEffectKind::NvidiaVfx ? 8 : 4,
+					kind == FrameGenerationEffectKind::NvidiaVfx ? 8 :
+					kind == FrameGenerationEffectKind::DLSS ? 6 : 4,
 					2));
 		}
 		if (kind != FrameGenerationEffectKind::XeSSX2 &&
@@ -3966,7 +3967,7 @@ ID3D11Texture2D* Renderer::_BuildEffects() noexcept {
 			dlssFrameGenerationSettings = DLSSFrameGenerationSettings{
 				.multiplier = std::clamp(
 					(uint32_t)std::lround(getParameter("multiplier", 2.0f)),
-					2u, 4u),
+					2u, 6u),
 				.renderPreset = renderPreset,
 				.motionRequest = motionRequest
 			};

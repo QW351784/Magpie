@@ -20,8 +20,8 @@ inline constexpr char ArchiveSHA256[] = "5865360c3295038f0ff979d303bb7eb9437eec0
 inline constexpr char ArchiveURL[] = "https://github.com/sdli1995/dlssg_for_sm86/releases/download/0.4.0/dlssg-release-0.4.0-x64.zip";
 inline constexpr File Files[]{
 	{ L"version.dll", 853280, "7b3f90435be4f94348bf8d128c84871c7f904c704f7690601a263277c327a7b2" },
-	{ L"native.ini", 486, "d390834bea14c1c0f72331e90707f935918a0f136cff223b592b66ddc2e4b344" },
-	{ L"forward.ini", 485, "282d23df4c96a72f706dd7b2c926df9534c993f414b92be7aed8965c44171c8a" },
+	{ L"native.ini", 486, "8b8a64ad4cb1816fa0921255a9b5649ba43a4cbff86346cb3de892d2744fcb44" },
+	{ L"forward.ini", 485, "41dc5991244edc9aa4d1a568b9c4144b61ef21e0ddf0b99653f4b7a5f39f1547" },
 	{ L"THIRD_PARTY_NOTICES.txt", 8139, "c8f2449237f0c556ab7b494ae131e534b39614b5d0f1e56e39d95353426ff2f7" },
 	{ L"LICENSE.md", 1065, "7537220f50c6430d953eda8bff01f0817014e604cb3607f3b62c786d070d8570" },
 	{ L"dlssg_sm86/backend/sm86_backend.dll", 2109728, "30ffc6e09a347ccde87ecc6fa54fd7818f5ed8a9353f5c31c2a90835c7f0ca9b" },

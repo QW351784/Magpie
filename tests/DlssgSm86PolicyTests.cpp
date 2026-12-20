@@ -14,16 +14,19 @@ static_assert(MaxMultiplier(true, 0) == 1);
 static_assert(MaxMultiplier(true, 1) == 2);
 static_assert(MaxMultiplier(true, 2) == 3);
 static_assert(MaxMultiplier(true, 3) == 4);
-static_assert(MaxMultiplier(true, 5) == 4);
-static_assert(MaxMultiplier(true, UINT32_MAX) == 4);
-static_assert(EffectiveMultiplier(0, 4) == 2);
-static_assert(EffectiveMultiplier(1, 4) == 2);
-static_assert(EffectiveMultiplier(2, 4) == 2);
-static_assert(EffectiveMultiplier(3, 4) == 3);
-static_assert(EffectiveMultiplier(4, 4) == 4);
-static_assert(EffectiveMultiplier(UINT32_MAX, 4) == 4);
-static_assert(EffectiveMultiplier(4, 2) == 2);
-static_assert(EffectiveMultiplier(4, 1) == 1);
+static_assert(MaxMultiplier(true, 4) == 5);
+static_assert(MaxMultiplier(true, 5) == 6);
+static_assert(MaxMultiplier(true, UINT32_MAX) == 6);
+static_assert(EffectiveMultiplier(0, 6) == 2);
+static_assert(EffectiveMultiplier(1, 6) == 2);
+static_assert(EffectiveMultiplier(2, 6) == 2);
+static_assert(EffectiveMultiplier(3, 6) == 3);
+static_assert(EffectiveMultiplier(4, 6) == 4);
+static_assert(EffectiveMultiplier(5, 6) == 5);
+static_assert(EffectiveMultiplier(6, 6) == 6);
+static_assert(EffectiveMultiplier(UINT32_MAX, 6) == 6);
+static_assert(EffectiveMultiplier(6, 2) == 2);
+static_assert(EffectiveMultiplier(6, 1) == 1);
 #include "../src/Magpie.Core/include/DLSSFGParameters.h"
 #include <cassert>
 #include <limits>

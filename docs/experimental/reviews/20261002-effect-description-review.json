@@ -5532,7 +5532,7 @@
       "level": "advanced",
       "source": {
         "path": "src/Effects/DLSSFG/DLSS_FrameGeneration.hlsl",
-        "sha256": "db3f595e3bcc5184cb494eb7dc0e74567da90682169305d4249f581216ab8ac1",
+        "sha256": "9c22a8e0db6ccdba272a5017a276e45118ca708ae8f41dcec39981d903695733",
         "output": {
           "WIDTH": "INPUT_WIDTH",
           "HEIGHT": "INPUT_HEIGHT"
@@ -5545,7 +5545,7 @@
             "label": "Frame Multiplier",
             "default": "2",
             "min": "2",
-            "max": "4",
+            "max": "6",
             "step": "1",
             "options": []
           },
@@ -5645,16 +5645,16 @@
       "zh-Hans": {
         "name": "DLSS FrameGeneration",
         "subcategory": "补帧",
-        "summary": "在连续画面之间补帧，可选 2×～4× 倍率。",
+        "summary": "在连续画面之间补帧，可选 2×～6× 倍率。",
         "details": "生成中间帧，让游戏与视频的运动呈现更连贯，保持画面尺寸。先选 2×，并在“帧率与刷新”中设置基础帧率。需要支持相应倍率的 NVIDIA 渲染 GPU、驱动与随附兼容运行库；切换渲染显卡后需重启 Magpie。模型预设可选自动、A、B、C，默认自动；修改后重新启动缩放。硬件与 HDR：仅限 NVIDIA RTX 40/50 系列显卡，支持原生 HDR。",
-        "search": "DLSSFG\\DLSS_FrameGeneration DLSS FrameGeneration 在连续画面之间补帧，可选 2×～4× 倍率。 生成中间帧，让游戏与视频的运动呈现更连贯，保持画面尺寸。先选 2×，并在“帧率与刷新”中设置基础帧率。需要支持相应倍率的 NVIDIA 渲染 GPU、驱动与随附兼容运行库；切换渲染显卡后需重启 Magpie。 模型预设可选自动、A、B、C，默认自动；修改后重新启动缩放。 AMD 光流 更高质量"
+        "search": "DLSSFG\\DLSS_FrameGeneration DLSS FrameGeneration 在连续画面之间补帧，可选 2×～6× 倍率。 生成中间帧，让游戏与视频的运动呈现更连贯，保持画面尺寸。先选 2×，并在“帧率与刷新”中设置基础帧率。需要支持相应倍率的 NVIDIA 渲染 GPU、驱动与随附兼容运行库；切换渲染显卡后需重启 Magpie。 模型预设可选自动、A、B、C，默认自动；修改后重新启动缩放。 AMD 光流 更高质量"
       },
       "en-US": {
         "name": "DLSS FrameGeneration",
         "subcategory": "Frame generation",
-        "summary": "Generates intermediate frames at selectable 2x–4x multipliers.",
+        "summary": "Generates intermediate frames at selectable 2x–6x multipliers.",
         "details": "Adds intermediate frames for smoother motion in games and video while keeping the image size. Start at 2x and set the base frame rate in Frame rate and refresh. Requires an NVIDIA rendering GPU supporting the chosen multiplier, a suitable driver, and the bundled compatibility runtime. Restart Magpie after changing the rendering GPU. Model Preset offers Auto, A, B and C, with Auto as the default. Restart scaling after changing it. Hardware & HDR: NVIDIA RTX 40/50 series GPUs only, native HDR supported.",
-        "search": "DLSSFG\\DLSS_FrameGeneration DLSS FrameGeneration Generates intermediate frames at selectable 2x–4x multipliers. Adds intermediate frames for smoother motion in games and video while keeping the image size. Start at 2x and set the base frame rate in Frame rate and refresh. Requires an NVIDIA rendering GPU supporting the chosen multiplier, a suitable driver, and the bundled compatibility runtime. Restart Magpie after changing the rendering GPU. Model Preset offers Auto, A, B and C, with Auto as the default. Restart scaling after changing it. AMD optical flow Higher Quality"
+        "search": "DLSSFG\\DLSS_FrameGeneration DLSS FrameGeneration Generates intermediate frames at selectable 2x–6x multipliers. Adds intermediate frames for smoother motion in games and video while keeping the image size. Start at 2x and set the base frame rate in Frame rate and refresh. Requires an NVIDIA rendering GPU supporting the chosen multiplier, a suitable driver, and the bundled compatibility runtime. Restart Magpie after changing the rendering GPU. Model Preset offers Auto, A, B and C, with Auto as the default. Restart scaling after changing it. AMD optical flow Higher Quality"
       }
     },
     {

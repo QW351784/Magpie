@@ -1599,11 +1599,11 @@
       "purposes": [
         "frame"
       ],
-      "summary": "Generates intermediate frames at selectable 2x–4x multipliers.",
+      "summary": "Generates intermediate frames at selectable 2x–6x multipliers.",
       "details": "Adds intermediate frames for smoother motion in games and video while keeping the image size. Start at 2x and set the base frame rate in Frame rate and refresh. Requires an NVIDIA rendering GPU supporting the chosen multiplier, a suitable driver, and the bundled compatibility runtime. Restart Magpie after changing the rendering GPU. Model Preset offers Auto, A, B and C, with Auto as the default. Restart scaling after changing it. Hardware & HDR: NVIDIA RTX 40/50 series GPUs only, native HDR supported.",
       "level": "advanced",
       "recommendation": "Advanced / experimental",
-      "search": "DLSSFG\\DLSS_FrameGeneration DLSS FrameGeneration Generates intermediate frames at selectable 2x–4x multipliers. Adds intermediate frames for smoother motion in games and video while keeping the image size. Start at 2x and set the base frame rate in Frame rate and refresh. Requires an NVIDIA rendering GPU supporting the chosen multiplier, a suitable driver, and the bundled compatibility runtime. Restart Magpie after changing the rendering GPU. Model Preset offers Auto, A, B and C, with Auto as the default. Restart scaling after changing it. AMD optical flow Higher Quality",
+      "search": "DLSSFG\\DLSS_FrameGeneration DLSS FrameGeneration Generates intermediate frames at selectable 2x–6x multipliers. Adds intermediate frames for smoother motion in games and video while keeping the image size. Start at 2x and set the base frame rate in Frame rate and refresh. Requires an NVIDIA rendering GPU supporting the chosen multiplier, a suitable driver, and the bundled compatibility runtime. Restart Magpie after changing the rendering GPU. Model Preset offers Auto, A, B and C, with Auto as the default. Restart scaling after changing it. AMD optical flow Higher Quality",
       "family": null,
       "subfamily": null
     },

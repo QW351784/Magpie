@@ -16,12 +16,18 @@ constexpr Route SelectRoute(int major, int minor) noexcept {
 
 // A missing legacy MFG key can still provide 2x. A returned zero is an explicit
 // no-generation capability and must not be promoted to one generated frame.
+// dlssg_for_sm86 0.4.0 supports up to 5 generated frames (6x); the managed INI
+// must also request MaxGeneratedFrames=5. Keep 3 generated (4x) as the fallback
+// when the runtime does not expose multi-frame capability.
+constexpr uint32_t MaxGeneratedFrames = 5;
+constexpr uint32_t MaxMultiplierLimit = MaxGeneratedFrames + 1;
+
 constexpr uint32_t MaxMultiplier(bool querySucceeded, uint32_t generatedFrames) noexcept {
-	return querySucceeded ? std::min(generatedFrames, 3u) + 1u : 2u;
+	return querySucceeded ? std::min(generatedFrames, MaxGeneratedFrames) + 1u : 2u;
 }
 
 constexpr uint32_t EffectiveMultiplier(uint32_t requested, uint32_t maximum) noexcept {
-	return std::min(std::clamp(requested, 2u, 4u), maximum);
+	return std::min(std::clamp(requested, 2u, MaxMultiplierLimit), maximum);
 }
 
 }
